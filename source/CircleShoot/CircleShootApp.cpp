@@ -124,6 +124,7 @@ void CircleShootApp::Init()
     mMaxTime = GetInteger("MaxTime", 60);
 
     mLastSongSwitchTime = SDL_GetTicks() - 100000;
+    mInvertArrowKeys = false;
     gMainThreadId = std::this_thread::get_id();
 
     gThreadRand.SRand(Sexy::Rand());
@@ -131,6 +132,8 @@ void CircleShootApp::Init()
 
     this->mProfileMgr->Load();
     this->mHighScoreMgr->Load();
+
+    this->RegistryReadBoolean("InvertArrowKeys", &mInvertArrowKeys);
 
     std::string profile;
 
@@ -1097,6 +1100,8 @@ void CircleShootApp::FinishOptionsDialog(bool saveSettings)
             SwitchScreenMode(fullscreen != true, acceleration);
             bool cursorsEnabled = dialog->mCustomCursorsCheckbox->IsChecked();
             EnableCustomCursors(cursorsEnabled);
+            mInvertArrowKeys = dialog->mInvertKeysCheckbox->IsChecked();
+            RegistryWriteBoolean("InvertArrowKeys", mInvertArrowKeys);
             ClearUpdateBacklog();
         }
 
@@ -1630,11 +1635,13 @@ Widget *CircleShootApp::Move(Widget *start, Direction dir)
         Widget *full = options->mFullScreenCheckbox;
         Widget *curs = options->mCustomCursorsCheckbox;
         Widget *accl = options->m3DAccelCheckbox;
+        Widget *invk = options->mInvertKeysCheckbox;
 #ifdef __EMSCRIPTEN__
-        // Only Custom Cursors is there on the web (see OptionsDialog)
+        // Only Custom Cursors and Invert Arrow Keys are there on the web, one below the other (see OptionsDialog)
         full = curs;
         curs = NULL;
-        accl = NULL;
+        accl = invk;
+        invk = NULL;
 #endif
         Widget *bhlp = options->mButtonHelp;
         Widget *main = options->mButtonBack;
@@ -1664,7 +1671,7 @@ Widget *CircleShootApp::Move(Widget *start, Direction dir)
             musc, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             sond, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             full, curs, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            accl, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+            accl, invk, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             bhlp, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             main, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             game, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,

@@ -35,6 +35,7 @@ OptionsDialog::OptionsDialog(bool inMainMenu) : CircleDialog(Sexy::IMAGE_DIALOG_
     mFullScreenCheckbox = MakeCheckbox(2, this);
     mCustomCursorsCheckbox = MakeCheckbox(3, this);
     m3DAccelCheckbox = MakeCheckbox(4, this);
+    mInvertKeysCheckbox = MakeCheckbox(9, this);
 
     mButtonHelp = MakeButton(5, this, LS(STRING_ID_HELP), CircleButton::CB_ClickSound, NULL, 3);
     mButtonUpdates = MakeButton(6, this, LS(STRING_ID_CHECK_FOR_UPDATES), CircleButton::CB_ClickSound, NULL, 3);
@@ -44,6 +45,7 @@ OptionsDialog::OptionsDialog(bool inMainMenu) : CircleDialog(Sexy::IMAGE_DIALOG_
     mFullScreenCheckbox->mChecked = !gSexyAppBase->mIsWindowed;
     mCustomCursorsCheckbox->mChecked = gSexyAppBase->mCustomCursorsEnabled;
     m3DAccelCheckbox->mChecked = gSexyAppBase->Is3DAccelerated();
+    mInvertKeysCheckbox->mChecked = GetCircleShootApp()->mInvertArrowKeys;
     mButtonBack->SetVisible(inMainMenu);
 
     // if (gSexyAppBase->mDontUpdate)
@@ -58,7 +60,8 @@ OptionsDialog::OptionsDialog(bool inMainMenu) : CircleDialog(Sexy::IMAGE_DIALOG_
         mButtonRegister->SetVisible(false);
     }
 
-    mExtraHeight = 200;
+    // A row more than the original's, for Invert Arrow Keys (the arrow keys turn the frog)
+    mExtraHeight = 245;
 #ifdef __EMSCRIPTEN__
     // On the web the page handles fullscreen and the game is always drawn with WebGL: those two checkboxes are
     // left out, with Custom Cursors in the place of Fullscreen, and the dialog a row shorter.
@@ -92,11 +95,13 @@ void OptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
     mFullScreenCheckbox->Layout(LAY_Below | LAY_SetLeft, mSfxVolumeSlider, left, 0, 0, 0);
 #ifdef __EMSCRIPTEN__
     mCustomCursorsCheckbox->Layout(LAY_SameLeft | LAY_SameTop, mFullScreenCheckbox, 0, 0, 0, 0);
-    Widget *aLastCheckbox = mCustomCursorsCheckbox;
+    mInvertKeysCheckbox->Layout(LAY_SameLeft | LAY_Below, mCustomCursorsCheckbox, 0, 0, 0, 0);
+    Widget *aLastCheckbox = mInvertKeysCheckbox;
 #else
     mCustomCursorsCheckbox->Layout(LAY_SameTop | LAY_Right, mFullScreenCheckbox, 90, 0, 0, 0);
     m3DAccelCheckbox->Layout(LAY_SameLeft | LAY_Below, mFullScreenCheckbox, 0, 0, 0, 0);
-    Widget *aLastCheckbox = m3DAccelCheckbox;
+    mInvertKeysCheckbox->Layout(LAY_SameLeft | LAY_Below, m3DAccelCheckbox, 0, 0, 0, 0);
+    Widget *aLastCheckbox = mInvertKeysCheckbox;
 #endif
 
     if (mButtonRegister->mVisible)
@@ -132,6 +137,7 @@ void OptionsDialog::AddedToManager(WidgetManager *theWidgetManager)
     theWidgetManager->AddWidget(mMusicVolumeSlider);
     theWidgetManager->AddWidget(mSfxVolumeSlider);
     theWidgetManager->AddWidget(mCustomCursorsCheckbox);
+    theWidgetManager->AddWidget(mInvertKeysCheckbox);
 #ifndef __EMSCRIPTEN__
     theWidgetManager->AddWidget(mFullScreenCheckbox);
     theWidgetManager->AddWidget(m3DAccelCheckbox);
@@ -150,6 +156,7 @@ void OptionsDialog::RemovedFromManager(WidgetManager *theWidgetManager)
     theWidgetManager->RemoveWidget(mMusicVolumeSlider);
     theWidgetManager->RemoveWidget(mSfxVolumeSlider);
     theWidgetManager->RemoveWidget(mCustomCursorsCheckbox);
+    theWidgetManager->RemoveWidget(mInvertKeysCheckbox);
 #ifndef __EMSCRIPTEN__
     theWidgetManager->RemoveWidget(mFullScreenCheckbox);
     theWidgetManager->RemoveWidget(m3DAccelCheckbox);
@@ -188,6 +195,7 @@ void OptionsDialog::Draw(Graphics *g)
     g->DrawString(LS(STRING_ID_SOUND_EFFECTS), aPosX, mSfxVolumeSlider->mY - mY + FONT_DIALOG->GetAscent() + 5);
 
     DrawCheckboxText(g, LS(STRING_ID_CUSTOM_CURSORS), mCustomCursorsCheckbox);
+    DrawCheckboxText(g, "Invert Arrow Keys", mInvertKeysCheckbox);
 #ifndef __EMSCRIPTEN__
     DrawCheckboxText(g, LS(STRING_ID_FULLSCREEN), mFullScreenCheckbox);
     DrawCheckboxText(g, Sexy::StrFormat("    %s    ", LS(STRING_ID_3D_HARDWARE_ACCELERATION)), m3DAccelCheckbox);

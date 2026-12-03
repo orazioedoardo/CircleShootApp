@@ -123,6 +123,10 @@ namespace Sexy
 		unsigned int mLastBallClickTick;
 		unsigned int mLastExplosionTick;
 		unsigned int mLastPauseTick;
+		int mKeyAimCount;	// updates an arrow key has been held for, turning the frog
+		bool mSpaceHeld;	// the space bar is down, and has fired: its repeats don't
+		bool mKeyAimed;		// the frog was last turned with the arrow keys, not the mouse
+		bool mShiftHeld;	// a shift key is down, and has swapped the balls: its repeats don't
 		bool mSlowMo;
 		bool mShowParTimer;
 		LevelDesc *mLevelDesc;

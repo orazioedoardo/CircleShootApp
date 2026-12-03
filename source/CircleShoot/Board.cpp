@@ -155,6 +155,10 @@ Board::Board(CircleShootApp *theApp)
     mDifficultyDiff = 0;
     mFlashCount = 30;
     mLastPauseTick = 0;
+    mKeyAimCount = 0;
+    mSpaceHeld = false;
+    mKeyAimed = false;
+    mShiftHeld = false;
     mMaxStage = 0;
     mGameState = GameState_None;
     mSlowMo = 0;
@@ -592,6 +596,30 @@ void Board::UpdateBullets()
 
 void Board::UpdatePlaying()
 {
+    // Keyboard aiming: the left arrow turns the frog counter-clockwise and the right arrow clockwise (the other
+    // way round with the Invert Arrow Keys option; the angle grows counter-clockwise), slowly at
+    // first, for fine aim, then faster while the key is held (60 to 240 degrees a second, over 0.4 s: there are
+    // 100 updates a second). The mouse takes over as soon as it moves.
+    {
+        const Uint8 *aKeys = SDL_GetKeyboardState(NULL);
+        int aDir = (aKeys[SDL_SCANCODE_LEFT] ? 1 : 0) - (aKeys[SDL_SCANCODE_RIGHT] ? 1 : 0);
+        if (GetCircleShootApp()->mInvertArrowKeys)
+            aDir = -aDir;
+        if (aDir != 0 && mDialogCount == 0)
+        {
+            float aDegrees = 0.6f + 1.8f * std::min(mKeyAimCount, 40) / 40.0f;
+            mKeyAimCount++;
+            mKeyAimed = true;
+            mGun->SetAngle(mGun->GetAngle() + aDir * aDegrees * SEXY_PI / 180.0f);
+            mRecalcGuide = true;
+            MarkDirty();
+        }
+        else
+        {
+            mKeyAimCount = 0;
+        }
+    }
+
     Bullet *aBullet = mGun->GetFiredBullet();
     if (aBullet)
     {
@@ -1279,6 +1307,14 @@ void Board::Update()
 
     Widget::Update();
 
+    // The space bar shoots once per press (KeyChar): it's read here too, since a release can be missed
+    // (the window losing focus)
+    const Uint8 *aKeys = SDL_GetKeyboardState(NULL);
+    if (!aKeys[SDL_SCANCODE_SPACE])
+        mSpaceHeld = false;
+    if (!aKeys[SDL_SCANCODE_LSHIFT] && !aKeys[SDL_SCANCODE_RSHIFT])
+        mShiftHeld = false;
+
     if (mSlowMo && (mUpdateCnt & 3) != 0)
         return;
 
@@ -1413,6 +1449,7 @@ void Board::MouseMove(int x, int y)
     }
 
     mGun->SetAngle(angle);
+    mKeyAimed = false;
     mRecalcGuide = true;
     MarkDirty();
 }
@@ -1491,6 +1528,16 @@ void Board::KeyChar(char theChar)
     char c = toupper(theChar);
     if (theChar == ' ' && mDialogCount == 0)
     {
+        // The space bar does what a click does: shoots, starts the level, or resumes a paused game. Once per press.
+        if (!mSpaceHeld)
+        {
+            mSpaceHeld = true;
+            ActivateMouse(mWidgetManager->mLastMouseX, mWidgetManager->mLastMouseY, 1);
+        }
+    }
+    else if (c == 'P' && mDialogCount == 0)
+    {
+        // Pause, which was the space bar's
         int aTickCount = Sexy::AppGetTickCount();
         if (aTickCount - mLastPauseTick >= 100)
         {
@@ -1647,6 +1694,14 @@ void Board::KeyChar(char theChar)
 void Board::KeyDown(KeyCode theKey)
 {
     Widget::KeyDown(theKey);
+
+    // Shift swaps the two balls, as the right mouse button does, once per press, while the game is being played
+    if (theKey == KEYCODE_SHIFT && !mShiftHeld)
+    {
+        mShiftHeld = true;
+        if (mPauseCount == 0 && mDialogCount == 0 && mGameState == GameState_Playing)
+            ActivateMouse(mWidgetManager->mLastMouseX, mWidgetManager->mLastMouseY, -1);
+    }
 }
 
 void Board::AddedToManager(WidgetManager *theManager)
@@ -1948,7 +2003,8 @@ void Board::Pause(bool pause, bool becauseOfDialog)
         mShowBallsDuringPause = false;
         mSoundMgr->Mute(false);
         mPauseUpdateCnt = mUpdateCnt;
-        MouseMove(mWidgetManager->mLastMouseX, mWidgetManager->mLastMouseY);
+        if (!mKeyAimed)     // an aim set with the arrow keys stays
+            MouseMove(mWidgetManager->mLastMouseX, mWidgetManager->mLastMouseY);
     }
 
     MarkDirty();

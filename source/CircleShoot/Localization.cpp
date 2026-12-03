@@ -394,7 +394,7 @@ void SetupLocalizations()
     Set(STRING_ID_FINISH_A_LEVEL_QUICKLY, "Finish a level quickly and you can get bonus points!");
     Set(STRING_ID_GET_AN_EXTRA_FROG, "Get an extra frog every 50,000 points!");
     Set(STRING_ID_SHOOT_BALLS_THROUGH_TWO_OR_MORE_GAPS, "Shoot balls through two or more gaps to score a double gap bonus!");
-    Set(STRING_ID_PRESS_SPACE_BAR_TO_PAUSE, "Press space bar to pause the game.");
+    Set(STRING_ID_PRESS_SPACE_BAR_TO_PAUSE, "Press P to pause the game.");
     Set(STRING_ID_PRESS_T_TO_SHOW_TIME, "Press 't' to show the amount of time left to get an Ace time.");
     Set(STRING_ID_ONCE_YOU_CAN_ACCEPT_THE_UNIVERSE, "Once you can accept the universe as matter expanding into nothing that is something, wearing stripes with plaid comes easy.");
     Set(STRING_ID_THERE_IS_ONLY_ONE_CORNER_OF_THE_UNIVERSE, "There is only one corner of the universe you can be certain of improving and that is your own self.");

@@ -40,6 +40,7 @@ namespace Sexy
         Checkbox *mFullScreenCheckbox;
         Checkbox *mCustomCursorsCheckbox;
         Checkbox *m3DAccelCheckbox;
+        Checkbox *mInvertKeysCheckbox;
         CircleButton *mButtonHelp;
         CircleButton *mButtonRegister;
         CircleButton *mButtonUpdates;

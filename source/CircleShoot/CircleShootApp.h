@@ -55,6 +55,7 @@ namespace Sexy
         int mSongId;
         int mLastSong;
         int mLastSongSwitchTime;
+        bool mInvertArrowKeys;  // the option: the arrow keys turn the frog the other way
         int mUnk28;
         int mUnk29;
         bool mDoPlayCount;
