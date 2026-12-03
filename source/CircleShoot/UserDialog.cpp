@@ -87,8 +87,9 @@ void UserDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 	mUserList->Resize(aLeft, aTop, aRight - aScrollbarPad, 125);
 	mScrollbar->ResizeScrollbar(aRight + aLeft - aScrollbarPad, aTop, aScrollbarPad, 125);
 
-	mRenameButton->Layout(LAY_SameLeft | LAY_Above | LAY_SameSize, mYesButton, 0, 0, 0, 0);
+	// Delete on the left, above Cancel, and Rename on the right, above OK (CircleDialog::Resize)
 	mDeleteButton->Layout(LAY_SameLeft | LAY_Above | LAY_SameSize, mNoButton, 0, 0, 0, 0);
+	mRenameButton->Layout(LAY_SameLeft | LAY_Above | LAY_SameSize, mYesButton, 0, 0, 0, 0);
 }
 
 int UserDialog::GetPreferredHeight(int theWidth)

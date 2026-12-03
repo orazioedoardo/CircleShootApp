@@ -1,6 +1,7 @@
 #include "Zuma_Prefix.pch"
 
 #include <SexyAppFramework/SexyAppBase.h>
+#include <SexyAppFramework/DialogButton.h>
 
 #include "CircleDialog.h"
 #include "Res.h"
@@ -30,6 +31,20 @@ CircleDialog::CircleDialog(Image *theComponentImage, Image *theButtonComponentIm
 
 CircleDialog::~CircleDialog()
 {
+}
+
+void CircleDialog::Resize(int theX, int theY, int theWidth, int theHeight)
+{
+    Dialog::Resize(theX, theY, theWidth, theHeight);
+
+    // With two buttons, the one that confirms (OK, Yes, Leave...) is on the right and the one that cancels on the
+    // left, where they are in most dialogs today
+    if (mYesButton != NULL && mNoButton != NULL)
+    {
+        int aYesX = mYesButton->mX;
+        mYesButton->Resize(mNoButton->mX, mYesButton->mY, mYesButton->mWidth, mYesButton->mHeight);
+        mNoButton->Resize(aYesX, mNoButton->mY, mNoButton->mWidth, mNoButton->mHeight);
+    }
 }
 
 int CircleDialog::GetLeft()

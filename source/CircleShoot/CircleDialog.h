@@ -25,6 +25,7 @@ namespace Sexy
         int GetTop();
         int GetWidth();
 
+        virtual void Resize(int theX, int theY, int theWidth, int theHeight);
         virtual void Draw(Graphics *g);
         virtual void MouseDown(int x, int y, int theClickCount);
         virtual int GetPreferredHeight(int theWidth);

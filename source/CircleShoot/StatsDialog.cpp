@@ -166,7 +166,7 @@ StatsDialog::~StatsDialog()
 
 void StatsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 {
-    Dialog::Resize(theX, theY, theWidth, theHeight);
+    CircleDialog::Resize(theX, theY, theWidth, theHeight);
 }
 
 int StatsDialog::GetPreferredHeight(int theWidth)

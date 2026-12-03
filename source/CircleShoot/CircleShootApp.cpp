@@ -1612,8 +1612,8 @@ Widget *CircleShootApp::Move(Widget *start, Direction dir)
         
         grid = {
             NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            renb, delb, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            okkb, cnlb, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+            delb, renb, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+            cnlb, okkb, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -1673,8 +1673,8 @@ Widget *CircleShootApp::Move(Widget *start, Direction dir)
             full, curs, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             accl, invk, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             bhlp, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
-            main, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
             game, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
+            main, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         };
         default_pos = GetCellPos((game) ? game : main);
     }

@@ -84,7 +84,7 @@ OptionsDialog::~OptionsDialog()
 
 void OptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
 {
-    Dialog::Resize(theX, theY, theWidth, theHeight);
+    CircleDialog::Resize(theX, theY, theWidth, theHeight);
 
     int left = GetLeft();
     int top = GetTop();
@@ -122,6 +122,14 @@ void OptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
     else
     {
         mButtonBack->Layout(LAY_SameLeft | LAY_Below | LAY_SetWidth, mButtonHelp, 0, 0, width, 0);
+    }
+
+    // During a game, Back to Game (the dialog's own button, at its bottom) comes before Back to Main Menu
+    if (mButtonBack->mVisible && mYesButton != NULL)
+    {
+        int aBackY = mButtonBack->mY;
+        mButtonBack->Resize(mButtonBack->mX, mYesButton->mY, mButtonBack->mWidth, mButtonBack->mHeight);
+        mYesButton->Resize(mYesButton->mX, aBackY, mYesButton->mWidth, mYesButton->mHeight);
     }
 }
 
