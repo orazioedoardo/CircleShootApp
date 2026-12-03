@@ -1616,7 +1616,7 @@ Widget *CircleShootApp::Move(Widget *start, Direction dir)
         };
         default_pos = GetCellPos(renb);
     }
-    else if (options && HasWidget(options->mFullScreenCheckbox))
+    else if (options && HasWidget(options->mCustomCursorsCheckbox))
     {
         // MUSIC
         // SOUND
@@ -1630,6 +1630,12 @@ Widget *CircleShootApp::Move(Widget *start, Direction dir)
         Widget *full = options->mFullScreenCheckbox;
         Widget *curs = options->mCustomCursorsCheckbox;
         Widget *accl = options->m3DAccelCheckbox;
+#ifdef __EMSCRIPTEN__
+        // Only Custom Cursors is there on the web (see OptionsDialog)
+        full = curs;
+        curs = NULL;
+        accl = NULL;
+#endif
         Widget *bhlp = options->mButtonHelp;
         Widget *main = options->mButtonBack;
         Widget *game = options->mYesButton;

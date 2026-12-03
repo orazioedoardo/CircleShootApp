@@ -59,6 +59,11 @@ OptionsDialog::OptionsDialog(bool inMainMenu) : CircleDialog(Sexy::IMAGE_DIALOG_
     }
 
     mExtraHeight = 200;
+#ifdef __EMSCRIPTEN__
+    // On the web the page handles fullscreen and the game is always drawn with WebGL: those two checkboxes are
+    // left out, with Custom Cursors in the place of Fullscreen, and the dialog a row shorter.
+    mExtraHeight -= 45;
+#endif
     if (mButtonUpdates->mVisible)
     {
         mExtraHeight = 250;
@@ -85,17 +90,23 @@ void OptionsDialog::Resize(int theX, int theY, int theWidth, int theHeight)
     mMusicVolumeSlider->Resize(left + 130, top - 15, width - 130, 36);
     mSfxVolumeSlider->Layout(LAY_SameLeft | LAY_Below | LAY_SameSize, mMusicVolumeSlider, 0, 0, 0, 0);
     mFullScreenCheckbox->Layout(LAY_Below | LAY_SetLeft, mSfxVolumeSlider, left, 0, 0, 0);
+#ifdef __EMSCRIPTEN__
+    mCustomCursorsCheckbox->Layout(LAY_SameLeft | LAY_SameTop, mFullScreenCheckbox, 0, 0, 0, 0);
+    Widget *aLastCheckbox = mCustomCursorsCheckbox;
+#else
     mCustomCursorsCheckbox->Layout(LAY_SameTop | LAY_Right, mFullScreenCheckbox, 90, 0, 0, 0);
     m3DAccelCheckbox->Layout(LAY_SameLeft | LAY_Below, mFullScreenCheckbox, 0, 0, 0, 0);
+    Widget *aLastCheckbox = m3DAccelCheckbox;
+#endif
 
     if (mButtonRegister->mVisible)
     {
-        mButtonHelp->Layout(LAY_SameLeft | LAY_Below | LAY_SetWidth, m3DAccelCheckbox, 0, 0, width / 2, 0);
+        mButtonHelp->Layout(LAY_SameLeft | LAY_Below | LAY_SetWidth, aLastCheckbox, 0, 0, width / 2, 0);
         mButtonRegister->Layout(LAY_SameTop | LAY_Right | LAY_SameSize, mButtonHelp, 0, 0, width, 0);
     }
     else
     {
-        mButtonHelp->Layout(LAY_SameLeft | LAY_Below | LAY_SetWidth, m3DAccelCheckbox, 0, 0, width, 0);
+        mButtonHelp->Layout(LAY_SameLeft | LAY_Below | LAY_SetWidth, aLastCheckbox, 0, 0, width, 0);
     }
 
     if (mButtonUpdates->mVisible)
@@ -120,9 +131,11 @@ void OptionsDialog::AddedToManager(WidgetManager *theWidgetManager)
 
     theWidgetManager->AddWidget(mMusicVolumeSlider);
     theWidgetManager->AddWidget(mSfxVolumeSlider);
-    theWidgetManager->AddWidget(mFullScreenCheckbox);
     theWidgetManager->AddWidget(mCustomCursorsCheckbox);
+#ifndef __EMSCRIPTEN__
+    theWidgetManager->AddWidget(mFullScreenCheckbox);
     theWidgetManager->AddWidget(m3DAccelCheckbox);
+#endif
     theWidgetManager->AddWidget(mButtonHelp);
     theWidgetManager->AddWidget(mButtonRegister);
     theWidgetManager->AddWidget(mButtonBack);
@@ -136,9 +149,11 @@ void OptionsDialog::RemovedFromManager(WidgetManager *theWidgetManager)
     Dialog::RemovedFromManager(theWidgetManager);
     theWidgetManager->RemoveWidget(mMusicVolumeSlider);
     theWidgetManager->RemoveWidget(mSfxVolumeSlider);
-    theWidgetManager->RemoveWidget(mFullScreenCheckbox);
     theWidgetManager->RemoveWidget(mCustomCursorsCheckbox);
+#ifndef __EMSCRIPTEN__
+    theWidgetManager->RemoveWidget(mFullScreenCheckbox);
     theWidgetManager->RemoveWidget(m3DAccelCheckbox);
+#endif
     theWidgetManager->RemoveWidget(mButtonHelp);
     theWidgetManager->RemoveWidget(mButtonRegister);
     theWidgetManager->RemoveWidget(mButtonUpdates);
@@ -172,9 +187,11 @@ void OptionsDialog::Draw(Graphics *g)
     g->DrawString(LS(STRING_ID_MUSIC_VOLUME), aPosX, mMusicVolumeSlider->mY - mY + FONT_DIALOG->GetAscent() + 5);
     g->DrawString(LS(STRING_ID_SOUND_EFFECTS), aPosX, mSfxVolumeSlider->mY - mY + FONT_DIALOG->GetAscent() + 5);
 
-    DrawCheckboxText(g, LS(STRING_ID_FULLSCREEN), mFullScreenCheckbox);
     DrawCheckboxText(g, LS(STRING_ID_CUSTOM_CURSORS), mCustomCursorsCheckbox);
+#ifndef __EMSCRIPTEN__
+    DrawCheckboxText(g, LS(STRING_ID_FULLSCREEN), mFullScreenCheckbox);
     DrawCheckboxText(g, Sexy::StrFormat("    %s    ", LS(STRING_ID_3D_HARDWARE_ACCELERATION)), m3DAccelCheckbox);
+#endif
     //DrawCheckboxText(g, "    3-D Hardware Acceleration          ", m3DAccelCheckbox);
 }
 
